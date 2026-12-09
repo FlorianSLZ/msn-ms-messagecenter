@@ -502,3 +502,9 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 1px
   .sort-wrap { flex: 1 1 100%; }
   .sort-select { width: 100%; }
 }
+
+/* Text selection in msnugget CI green instead of the browser default blue. */
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}

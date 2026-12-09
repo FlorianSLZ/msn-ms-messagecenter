@@ -1211,3 +1211,9 @@ section {
 .stat .num.dev { color: var(--st-dev); }
 .stat .num.rolling { color: var(--st-rolling); }
 .stat .num.launched { color: var(--st-launched); }
+
+/* Text selection in msnugget CI green instead of the browser default blue. */
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
