@@ -10,7 +10,7 @@
  *   status ∈ "In development" | "Rolling out" | "Launched" | "Cancelled"
  *   source ∈ "roadmap" | "mc"
  *
- * Entries: 2521  ·  Products: 65  ·  Generated: 2026-12-26
+ * Entries: 2521  ·  Products: 65  ·  Generated: 2026-12-27
  * Data © Microsoft. Independent project — not affiliated with Microsoft.
  */
 window.MCD = window.MCD || {};
@@ -411,7 +411,7 @@ window.MCD.PRODUCTS = {
 window.MCD.META = {
   "count": 2521,
   "products": 65,
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "sources": {
     "roadmap": 2421,
     "mc": 100
