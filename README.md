@@ -169,7 +169,7 @@ Free, independent, privacy-first tools for Microsoft admins — explore them all
 | Tool | What it does |
 |---|---|
 | [**CMTrace.dev**](https://cmtrace.dev) | Web-based CMTrace / ConfigMgr log viewer |
-| [**MSFinder**](https://msfinder.dev) | Find any Microsoft admin portal setting in one search |
+| [**MSFinder**](https://finder.msnugget.com) | Find any Microsoft admin portal setting in one search |
 | [**MSChanges**](https://mschanges.dev) | Track every change to Microsoft's documentation |
 | ⭐ [**M365 Change Digest**](https://mcd.msnugget.com) | Every Microsoft 365 roadmap & Message Center change in one place · **you are here** |
 | [**Error Hunter**](https://errorhunter.app) | Resolve any Intune / Windows error code |
