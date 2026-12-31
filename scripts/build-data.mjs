@@ -23,7 +23,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const ROADMAP = join(ROOT, 'data', 'raw', 'roadmap.json');
 const MC_DIR = join(ROOT, 'data', 'raw', 'mc');
-const OUT = join(ROOT, 'data', 'changes.js');
+const OUT = join(ROOT, 'public-web', 'data', 'changes.js');
 
 // ---------------------------------------------------------------------------
 // Per-product display metadata. Brand-ish colour aids visual scanning; the

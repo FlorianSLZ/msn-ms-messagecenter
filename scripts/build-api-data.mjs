@@ -19,7 +19,7 @@ sandbox.self = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 
-vm.runInContext(readFileSync(root + 'data/changes.js', 'utf8'), sandbox, { filename: 'data/changes.js' });
+vm.runInContext(readFileSync(root + 'public-web/data/changes.js', 'utf8'), sandbox, { filename: 'data/changes.js' });
 
 const MCD = sandbox.MCD || {};
 const out = {
@@ -29,7 +29,7 @@ const out = {
   meta: MCD.META || {},
 };
 
-mkdirSync(root + 'data/api', { recursive: true });
-writeFileSync(root + 'data/api/messages.json', JSON.stringify(out));
+mkdirSync(root + 'public-web/data/api', { recursive: true });
+writeFileSync(root + 'public-web/data/api/messages.json', JSON.stringify(out));
 
-console.log(`Wrote data/api/messages.json — ${out.messages.length} entries, ${Object.keys(out.products).length} products`);
+console.log(`Wrote public-web/data/api/messages.json — ${out.messages.length} entries, ${Object.keys(out.products).length} products`);

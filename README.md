@@ -45,7 +45,7 @@ MCD combines two sources into one index (`window.MCD.DATA`):
 | **Public Microsoft 365 roadmap** | none | **on** | `https://www.microsoft.com/releasecommunications/api/v1/m365` — the feed behind the [public roadmap](https://www.microsoft.com/microsoft-365/roadmap). |
 | **Tenant Message Center** | Microsoft Graph (app-only) | off | Your org's Message Center posts via `/admin/serviceAnnouncement/messages` (`ServiceMessage.Read.All`). |
 
-> ⚠️ **Privacy note:** the Message Center feed is **off by default**. If you enable it, your tenant's Message Center posts are baked into `data/changes.js` and **published on your site**. Only enable it on a deployment you're comfortable making public (or keep the repo/site private).
+> ⚠️ **Privacy note:** the Message Center feed is **off by default**. If you enable it, your tenant's Message Center posts are baked into `public-web/data/changes.js` and **published on your site**. Only enable it on a deployment you're comfortable making public (or keep the repo/site private).
 
 ---
 
@@ -53,10 +53,10 @@ MCD combines two sources into one index (`window.MCD.DATA`):
 
 The running app is a static site — plain HTML, CSS and ES5-style vanilla JavaScript on the `window.MCD` namespace, with **no build step and zero runtime dependencies**.
 
-1. **`data/changes.js`** defines `window.MCD.DATA` (the change index), `window.MCD.PRODUCTS` (per-product display metadata: `label`, `color`, monogram `tag`, `count`) and `window.MCD.META` (counts + build date).
-2. **`js/search.js`** builds a lightweight in-memory index and answers ranked text queries (`window.MCD.search.query`).
-3. **`js/app.js`** powers the dashboard (faceted sidebar, list + timeline views, detail drawer); **`js/landing.js`** powers the marketing page's live demo. Both share `js/util.js` and `js/icons.js`.
-4. **`sw.js`** precaches the app shell for offline use (and serves the daily-updated `data/changes.js` network-first so returning visitors stay current).
+1. **`public-web/data/changes.js`** defines `window.MCD.DATA` (the change index), `window.MCD.PRODUCTS` (per-product display metadata: `label`, `color`, monogram `tag`, `count`) and `window.MCD.META` (counts + build date).
+2. **`public-web/js/search.js`** builds a lightweight in-memory index and answers ranked text queries (`window.MCD.search.query`).
+3. **`public-web/js/app.js`** powers the dashboard (faceted sidebar, list + timeline views, detail drawer); **`public-web/js/landing.js`** powers the marketing page's live demo. Both share `public-web/js/util.js` and `public-web/js/icons.js`.
+4. **`public-web/sw.js`** precaches the app shell for offline use (and serves the daily-updated `public-web/data/changes.js` network-first so returning visitors stay current).
 
 ---
 
@@ -67,7 +67,7 @@ The index is **generated**, not hand-edited:
 ```
                        (scripts)                         (output)
 data/raw/roadmap.json  ── fetch-roadmap.mjs ─┐
-data/raw/mc/*.json     ── fetch-mc.mjs (opt) ─┤── build-data.mjs ──▶ data/changes.js
+data/raw/mc/*.json     ── fetch-mc.mjs (opt) ─┤── build-data.mjs ──▶ public-web/data/changes.js
                                               │                       window.MCD.DATA / PRODUCTS / META
 ```
 
@@ -75,10 +75,10 @@ Regenerate locally:
 
 ```bash
 node scripts/fetch-roadmap.mjs   # pull the public roadmap -> data/raw/roadmap.json
-node scripts/build-data.mjs      # normalize + merge -> data/changes.js
+node scripts/build-data.mjs      # normalize + merge -> public-web/data/changes.js
 ```
 
-The build is deterministic (no network, no randomness apart from the build date), so the same inputs always produce the same `data/changes.js`.
+The build is deterministic (no network, no randomness apart from the build date), so the same inputs always produce the same `public-web/data/changes.js`.
 
 ---
 
@@ -87,8 +87,8 @@ The build is deterministic (no network, no randomness apart from the build date)
 Pure static files — any static server works:
 
 ```bash
-python3 -m http.server 8080        # then open http://localhost:8080
-# or:  npx serve .
+python3 -m http.server 8080 -d public-web        # then open http://localhost:8080
+# or:  npx serve public-web
 ```
 
 No `npm install`, no bundler. (A service worker / PWA install needs a **secure context** — `https://` or `http://localhost`.)
@@ -100,8 +100,8 @@ No `npm install`, no bundler. (A service worker / PWA install needs a **secure c
 The recommended setup is **commit → Cloudflare Pages auto-build** (no Cloudflare secrets in GitHub):
 
 1. **Cloudflare Pages** → *Create a project* → *Connect to Git* → pick this repo.
-   - Framework preset: **None**. Build command: *(empty)*. Build output directory: **`/`** (the repo root is the site).
-2. **GitHub Action** (`.github/workflows/update-data.yml`) runs daily, fetches the roadmap, rebuilds `data/changes.js`, and commits it. Each push triggers a Cloudflare Pages deploy automatically.
+   - Framework preset: **None**. Build command: *(empty)*. Build output directory: **`public-web`** (only this folder is published).
+2. **GitHub Action** (`.github/workflows/update-data.yml`) runs daily, fetches the roadmap, rebuilds `public-web/data/changes.js`, and commits it. Each push triggers a Cloudflare Pages deploy automatically.
 
 Any other static host works too (GitHub Pages, Netlify, S3 + CloudFront) — there is no server-side logic.
 
@@ -117,21 +117,29 @@ Any other static host works too (GitHub Pages, Netlify, S3 + CloudFront) — the
 
 ```
 MCD/
-├── index.html              # Landing page (SEO, JSON-LD, OG, live demo)
-├── app.html                # Dashboard shell (search, filters, list + timeline, drawer)
-├── manifest.webmanifest    # PWA manifest
-├── sw.js                   # Service worker — offline shell, network-first data
-├── favicon.svg / icon.svg  # Brand mark (green tile + ascending bars + pulse dot)
-├── og-image.png            # 1200×630 social card (rendered from og-image.svg)
-├── og-image.svg            # Social card source
-├── _headers / _redirects   # Cloudflare Pages cache headers + clean-URL aliases
-├── robots.txt / sitemap.xml / llms.txt
-├── css/
-│   ├── landing.css         # Landing design tokens, brand, sections
-│   └── app.css             # App chrome, sidebar, cards, timeline, drawer
-├── assets/fonts/manrope.woff2
+├── public-web/              # Everything in here is published, nothing else
+│   ├── index.html              # Landing page (SEO, JSON-LD, OG, live demo)
+│   ├── app.html                # Dashboard shell (search, filters, list + timeline, drawer)
+│   ├── manifest.webmanifest    # PWA manifest
+│   ├── sw.js                   # Service worker — offline shell, network-first data
+│   ├── favicon.svg / icon.svg  # Brand mark (green tile + ascending bars + pulse dot)
+│   ├── og-image.png            # 1200×630 social card (rendered from og-image.svg)
+│   ├── og-image.svg            # Social card source
+│   ├── _headers / _redirects   # Cloudflare Pages cache headers + clean-URL aliases
+│   ├── robots.txt / sitemap.xml / llms.txt
+│   ├── css/
+│   │   ├── landing.css         # Landing design tokens, brand, sections
+│   │   └── app.css             # App chrome, sidebar, cards, timeline, drawer
+│   ├── assets/fonts/manrope.woff2
+│   ├── data/
+│   │   └── changes.js          # Generated index: window.MCD.DATA / PRODUCTS / META
+│   └── js/
+│       ├── util.js             # window.MCD helpers (escape, debounce, dates)
+│       ├── icons.js            # SVG set, status metadata, product tiles
+│       ├── search.js           # window.MCD.search — ranking engine
+│       ├── app.js              # Dashboard UI
+│       └── landing.js          # Theme/nav + hero live demo
 ├── data/
-│   ├── changes.js          # Generated index: window.MCD.DATA / PRODUCTS / META
 │   └── raw/
 │       ├── roadmap.json    # Fetched public roadmap (committed)
 │       └── mc/             # Optional tenant Message Center pulls (git-ignored)
@@ -141,12 +149,7 @@ MCD/
 │   └── build-data.mjs      # Deterministic index builder
 ├── .github/workflows/
 │   └── update-data.yml     # Daily fetch + build + commit
-└── js/
-    ├── util.js             # window.MCD helpers (escape, debounce, dates)
-    ├── icons.js            # SVG set, status metadata, product tiles
-    ├── search.js           # window.MCD.search — ranking engine
-    ├── app.js              # Dashboard UI
-    └── landing.js          # Theme/nav + hero live demo
+└── src/                       # Worker: read-only JSON API
 ```
 
 Scripts load as classic `<script src>` tags in dependency order — no ES modules, no bundler for the running app.
@@ -172,7 +175,7 @@ Free, independent, privacy-first tools for Microsoft admins — explore them all
 | [**MSFinder**](https://finder.msnugget.com) | Find any Microsoft admin portal setting in one search |
 | [**MSChanges**](https://mschanges.dev) | Track every change to Microsoft's documentation |
 | ⭐ [**M365 Change Digest**](https://mcd.msnugget.com) | Every Microsoft 365 roadmap & Message Center change in one place · **you are here** |
-| [**Error Hunter**](https://errorhunter.app) | Resolve any Intune / Windows error code |
+| [**Error Hunter**](https://errorhunter.msnugget.com) | Resolve any Intune / Windows error code |
 
 ---
 

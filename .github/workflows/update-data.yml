@@ -1,7 +1,7 @@
 name: Update change data
 
 # Fetches the public Microsoft 365 roadmap (and, if secrets are configured, the
-# tenant Message Center), rebuilds data/changes.js + data/api/messages.json and
+# tenant Message Center), rebuilds public-web/data/changes.js + public-web/data/api/messages.json and
 # commits them.
 #
 # Deploy (Cloudflare Workers): either
@@ -60,7 +60,7 @@ jobs:
           rm -f data/raw/mc/*.json   # tenant MC pulls are merged into changes.js, never committed
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/changes.js data/raw/roadmap.json data/api/messages.json
+          git add public-web/data/changes.js data/raw/roadmap.json public-web/data/api/messages.json
           if git diff --staged --quiet; then
             echo "No data changes."
           else
